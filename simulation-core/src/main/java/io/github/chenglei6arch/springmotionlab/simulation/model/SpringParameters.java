@@ -1,7 +1,7 @@
 /*
  * 负责人为朱禹行。
- * TODO 1 在构造器中检查三个数值是否有限，并且都在各自的闭区间内。
- * TODO 2 若参数非法，抛出 IllegalArgumentException，消息包含参数名称和允许范围。
+ * 构造器检查三个数值是否有限，并且都在各自的闭区间内。
+ * 若参数非法，抛出 IllegalArgumentException，消息包含参数名称和允许范围。
  * 验收时检查两个端点可以使用，非数、无穷大和越界值会报错。
  */
 package io.github.chenglei6arch.springmotionlab.simulation.model;
@@ -60,6 +60,23 @@ public record SpringParameters(
      * @throws IllegalArgumentException 任意输入为非数、无穷大或超出允许范围
      */
     public SpringParameters {
-        // TODO 1–2 按已有上下限常量校验每个参数。
+        if (!Double.isFinite(stiffnessNewtonsPerMeter)
+                || stiffnessNewtonsPerMeter < MIN_STIFFNESS
+                || stiffnessNewtonsPerMeter > MAX_STIFFNESS) {
+            throw new IllegalArgumentException("弹力系数 k 必须为有限数，且在 ["
+                    + MIN_STIFFNESS + ", " + MAX_STIFFNESS + "] N/m 范围内");
+        }
+        if (!Double.isFinite(initialDisplacementMeters)
+                || initialDisplacementMeters < MIN_INITIAL_DISPLACEMENT
+                || initialDisplacementMeters > MAX_INITIAL_DISPLACEMENT) {
+            throw new IllegalArgumentException("初始位移 x0 必须为有限数，且在 ["
+                    + MIN_INITIAL_DISPLACEMENT + ", " + MAX_INITIAL_DISPLACEMENT + "] m 范围内");
+        }
+        if (!Double.isFinite(dampingNewtonSecondsPerMeter)
+                || dampingNewtonSecondsPerMeter < MIN_DAMPING
+                || dampingNewtonSecondsPerMeter > MAX_DAMPING) {
+            throw new IllegalArgumentException("摩擦系数 c 必须为有限数，且在 ["
+                    + MIN_DAMPING + ", " + MAX_DAMPING + "] N·s/m 范围内");
+        }
     }
 }

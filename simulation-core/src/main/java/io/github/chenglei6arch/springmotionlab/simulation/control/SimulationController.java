@@ -1,8 +1,8 @@
 /*
  * 负责人为朱禹行。
- * TODO 1 完成开始、继续和暂停时的状态切换。
- * TODO 2 复位时用参数创建新仿真器并切回待开始，清除旧时间和旧的静止计数。
- * TODO 3 运行中才推进一步，达到静止条件后切换状态，最后返回快照。
+ * 统一管理开始、继续和暂停时的状态切换。
+ * 复位时用参数创建新仿真器并切回待开始，清除旧时间和旧的静止计数。
+ * 运行中才推进一步，达到静止条件后切换状态，最后返回快照。
  * 验收时检查暂停和静止期间的采样保持一致，以及复位能应用新的初始位移。
  */
 package io.github.chenglei6arch.springmotionlab.simulation.control;
@@ -58,14 +58,18 @@ public final class SimulationController {
      * 继续时保留已有的时间、位移和速度，无返回值。
      */
     public void start() {
-        // TODO 1 只在待开始或已暂停时切换为运行中。
+        if (status == SimulationStatus.READY || status == SimulationStatus.PAUSED) {
+            status = SimulationStatus.RUNNING;
+        }
     }
 
     /**
      * 将运行中的仿真转为已暂停，其他状态保持原样。此方法保留当前采样，无返回值。
      */
     public void pause() {
-        // TODO 1 只在运行中时切换为已暂停。
+        if (status == SimulationStatus.RUNNING) {
+            status = SimulationStatus.PAUSED;
+        }
     }
 
     /**
@@ -75,7 +79,8 @@ public final class SimulationController {
      * @param parameters 复位后要使用的弹簧参数，可以是原参数或新参数
      */
     public void reset(SpringParameters parameters) {
-        // TODO 2 用原有积分器和传入参数重建仿真器，并更新状态。
+        simulator = new SpringSimulator(parameters, integrator);
+        status = SimulationStatus.READY;
     }
 
     /**
@@ -85,7 +90,12 @@ public final class SimulationController {
      * @return 本次调用结束后的运行状态和运动采样
      */
     public SimulationSnapshot tick() {
-        // TODO 3 按当前状态决定是否推进，推进后判断是否静止。
+        if (status == SimulationStatus.RUNNING) {
+            simulator.advance();
+            if (simulator.isSettled()) {
+                status = SimulationStatus.SETTLED;
+            }
+        }
         return snapshot();
     }
 
